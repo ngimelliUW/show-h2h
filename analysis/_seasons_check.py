@@ -162,7 +162,10 @@ try:
           set(state["seasons"][0]["advantage"][ME]) == {"home", "repeat", "ban", "spot"},
           str(state["seasons"][0]["advantage"]))
     check("the next series is automatically the World Series",
-          state["current"]["postseason"] and state["current"]["max_games"] == 7)
+          state["current"]["postseason"] and state["current"]["target"] == 4)
+    check("an 8-0 season's World Series opens 1-0",
+          state["current"]["wins"] == {ME: 1, THEM: 0}
+          and state["current"]["max_games"] == 6, str(state["current"]["wins"]))
     check("no title is awarded before the World Series is played",
           state["titles"] == {ME: 0, THEM: 0})
 
@@ -188,9 +191,13 @@ try:
           str(state["seasons"][0]["advantage"]))
 
     # --------------------------------------------- World Series and the title
-    state = build(sweep + ["W"] * 4)
+    # After a sweep the 1-0 head start counts as one of the four.
+    check("the World Series is not over after two more wins",
+          not build(sweep + ["W"] * 2)["series"][-1]["complete"])
+    state = build(sweep + ["W"] * 3)
     check("the World Series needs four wins",
-          state["series"][-1]["complete"] and state["series"][-1]["postseason"])
+          state["series"][-1]["complete"] and state["series"][-1]["postseason"]
+          and state["series"][-1]["wins"][ME] == 4)
     check("winning it awards a championship", state["titles"] == {ME: 1, THEM: 0},
           str(state["titles"]))
     check("the season closes with a champion",

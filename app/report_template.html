@@ -1209,7 +1209,7 @@ function renderBoard() {
   if (seasonView) {
     const yours = cur.wins[you] || 0, theirs = cur.wins[them] || 0;
     $("eyebrow").textContent =
-      `Season ${cur.season} · ${seriesLabel(cur)} · best of ${cur.max_games}`;
+      `Season ${cur.season} · ${seriesLabel(cur)} · best of ${cur.target * 2 - 1}`;
     $("wins-a").textContent = yours;
     $("wins-b").textContent = theirs;
     $("wins-a").className = "wins" + (yours >= theirs ? " lead" : "");
@@ -2031,8 +2031,12 @@ function renderSeason() {
             <td class="${g.winner === them ? "hi" : ""}">${g.runs[them]}</td></tr>`).join("")
         + `</tbody></table></div><p class="note">Series ${yours}–${theirs}.</p>`
       : `<div class="empty"><div class="big">First pitch pending</div>
-         <p class="note" style="margin:0 auto">The last series is settled. Whoever takes
-         ${cur.target} of the next ${cur.max_games} takes this one.</p></div>`);
+         <p class="note" style="margin:0 auto">The last series is settled. ${
+           (cur.head_start || {})[you] || (cur.head_start || {})[them]
+             ? `<strong>${(cur.head_start || {})[you] ? "You open" : them + " opens"} ${
+                 yours}–${theirs}</strong>, earned by sweeping the season. First to
+                ${cur.target} takes it — at most ${cur.max_games} more games.`
+             : `Whoever takes ${cur.target} of the next ${cur.max_games} takes this one.`}</p></div>`);
     if (cur.games.length) out.push(rotationCard(cur));
   }
 

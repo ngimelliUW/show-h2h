@@ -284,10 +284,24 @@ SELECT
     game_uuid,
     status,
     status = 'final'                                AS counts_record,
-    status <> 'no_contest'                          AS counts_stats
+    status <> 'no_contest'                          AS counts_stats,
+    -- Who won under this policy: 'home' | 'away' | NULL. A normal finish keeps
+    -- the API's verdict. A regulation game that was called goes to the side
+    -- that was ahead — The Show gives every called game to the home player,
+    -- which credited Nic with a 2026-08-07 game he trailed 0-5 in the 7th and
+    -- TallThibaut48 with a 2026-11-17 game he trailed 0-1 in the 8th. Nic
+    -- ruled on 2026-11-27 that both go to whoever led. Everything that counts
+    -- W/L reads this column, never games.winner.
+    CASE
+        WHEN status <> 'final'                   THEN NULL
+        WHEN ruling IS NULL OR ruling = '0'      THEN api_winner
+        WHEN home_runs > away_runs               THEN 'home'
+        ELSE 'away'
+    END                                             AS winner
 FROM (
     SELECT
-        g.game_uuid,
+        g.game_uuid, g.ruling, g.home_runs, g.away_runs,
+        g.winner AS api_winner,
         CASE
             -- ruling is NULL for history-only rows (no box score fetched) and
             -- '0' for a normal finish. Neither is in question.
@@ -321,9 +335,8 @@ SELECT
     -- no contest both come back NULL, so anything summing W/L ignores them
     -- without having to know this rule exists.
     CASE
-        WHEN s.status <> 'final' THEN NULL
-        WHEN g.winner IS NULL THEN NULL
-        WHEN g.winner = CASE WHEN g.home_username = me.username THEN 'home' ELSE 'away' END THEN 'W'
+        WHEN s.winner IS NULL THEN NULL
+        WHEN s.winner = CASE WHEN g.home_username = me.username THEN 'home' ELSE 'away' END THEN 'W'
         ELSE 'L'
     END                                              AS result,
     -- The decision exactly as the API reported it, before any policy is applied.

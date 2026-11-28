@@ -13,8 +13,9 @@ Run:  uv run python analysis/_verify.py
 from __future__ import annotations
 
 import re
+from datetime import datetime, timezone
 
-from show_h2h import db, identity, playbyplay
+from show_h2h import config, db, identity, playbyplay
 
 # Measured live on 2026-07-28, before any of this code existed.
 #
@@ -62,17 +63,24 @@ for field, expected in BASELINE.items():
 # Stored verbatim, the API's string filed 90 of 121 games under the wrong day
 # and made 11pm sessions look like 4am ones. Nothing about a wrong timezone
 # crashes or looks malformed, so these assert the shift is present and correct.
-utc_offset = db.query(f"""
-    SELECT SUM(ABS((julianday(played_at)
-                    - julianday({UTC_DATE} || 'T' || substr(display_date, 12)))
-                   * 24 + 5) > 0.001) AS wrong,
-           COUNT(*) AS n
-    FROM games WHERE display_date IS NOT NULL AND played_at IS NOT NULL
-""").iloc[0]
+#
+# The expected offset comes from the zone, not a constant: Central is UTC-5 in
+# summer and UTC-6 after DST ends (2026-11-01). A fixed +5 here failed every
+# winter game and blocked publishing for five nights. The conversion is redone
+# with plain datetime rather than identity.parse_date, so the check stays
+# independent of the code it is checking.
+_stamps = db.query("""
+    SELECT played_at, display_date FROM games
+    WHERE display_date IS NOT NULL AND played_at IS NOT NULL
+""")
+_wrong = sum(
+    datetime.fromisoformat(pa[:19])
+    != datetime.strptime(dd, "%m/%d/%Y %H:%M:%S").replace(tzinfo=timezone.utc)
+               .astimezone(config.LOCAL_TZ).replace(tzinfo=None)
+    for pa, dd in zip(_stamps["played_at"], _stamps["display_date"]))
 check("played_at is the API's timestamp converted from UTC to local",
-      int(utc_offset["wrong"] or 0) == 0,
-      f"{int(utc_offset['wrong'] or 0)} of {int(utc_offset['n'])} rows are not "
-      f"CDT-offset from display_date")
+      _wrong == 0,
+      f"{_wrong} of {len(_stamps)} rows differ from display_date in {config.LOCAL_TZ}")
 
 # Nic plays evenings. Under the naive reading this was 16%, which is what a
 # wrong timezone looks like when nothing else complains.
@@ -117,6 +125,18 @@ bad = db.query(f"""
 """)
 check("no game that counts was won by the side that wasn't ahead", bad.empty,
       "" if bad.empty else bad.to_dict("records")[:2])
+# The check above never compared the result with the score, so a called game
+# credited to the trailing side (The Show gives them all to the home player)
+# passed twice unnoticed. Called games are the only ones where the policy, not
+# the API, picks the winner, so assert exactly that.
+trailing = db.query("""
+    SELECT played_at, innings, my_runs, their_runs, result FROM v_h2h_games
+    WHERE ruling IS NOT NULL AND ruling <> '0' AND status = 'final'
+      AND NOT ((result = 'W' AND my_runs > their_runs)
+            OR (result = 'L' AND my_runs < their_runs))
+""")
+check("a called regulation game goes to the side that was ahead", trailing.empty,
+      "" if trailing.empty else trailing.to_dict("records")[:2])
 
 def _abs_where(clause: str) -> int:
     return int(db.query(f"""

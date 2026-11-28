@@ -196,6 +196,10 @@ def _venue(series: dict, hosted: dict[str, int]) -> None:
 def _new_series(season_no: int, series_no: int, postseason: bool,
                 advantage: dict[str, tuple]) -> dict:
     target = config.WORLD_SERIES_WINS if postseason else config.SERIES_WINS
+    # The 8-0 prize: the World Series opens 1-0. Listed in the ladder since the
+    # start but never applied until Season 2 became the first season to earn it.
+    head_start = {u: int(postseason and "spot" in advantage.get(u, ()))
+                  for u in config.USERNAMES}
     return {
         "season": season_no,
         "no": series_no,
@@ -206,8 +210,9 @@ def _new_series(season_no: int, series_no: int, postseason: bool,
         "target": target,
         # A best-of-five is at most five decisive games; ties and no contests
         # are replayed and can push the actual game count past it.
-        "max_games": target * 2 - 1,
-        "wins": {u: 0 for u in config.USERNAMES},
+        "max_games": target * 2 - 1 - sum(head_start.values()),
+        "wins": dict(head_start),
+        "head_start": head_start,
         "winner": None,
         "complete": False,
         "advantage": advantage,
@@ -356,7 +361,7 @@ def main() -> int:
     print("Home dates: "
           + " / ".join(f"{u} {n}" for u, n in season.get("hosted", {}).items()))
     label = "World Series" if cur["postseason"] else f"Series {cur['no']}"
-    print(f"{label} (best of {cur['max_games']}): "
+    print(f"{label} (best of {cur['target'] * 2 - 1}): "
           + " / ".join(f"{u} {n}" for u, n in cur["wins"].items())
           + f" — {len(cur['games'])} game(s) played"
           + (f", at {cur['host']}'s" if cur["host"] else ", host open"))

@@ -100,7 +100,7 @@ def build() -> dict:
                -- tally of W/L skips ties and no contests without knowing the rule.
                -- Games that don't count are still sent: they belong in the table,
                -- labelled, rather than vanishing with nothing to explain the gap.
-               CASE WHEN s.counts_record THEN g.winner END AS win,
+               s.winner AS win,
                s.status AS st
         FROM games g JOIN v_game_status s ON s.game_uuid = g.game_uuid
         WHERE g.is_h2h = 1 ORDER BY g.played_at
