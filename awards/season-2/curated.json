@@ -1,0 +1,277 @@
+{
+ "_about": "Hand-written inputs for the site: card art per player (The Show card uuid), display names, and the stat line and quote featured beside each major award. Quotes are verbatim from notes.json. The count does not depend on this file.",
+ "names": {
+  "Misiorowsk...": "Misiorowski"
+ },
+ "cards": {
+  "Misiorowski": "41ab256b8979df515eb9bb9edf333a4b",
+  "Trout": "a50d4c9b199dd572a203d3320eaa7108",
+  "Soto": "3fb03fc7a1df3ee614e5cacc6a1f4846",
+  "Messick": "a059cee2ba4ee2ca6a04f307a4f2d153",
+  "Melton": "a013e5e418f67b7a22a2d7770e8920c7",
+  "Duran": "674c98b78d7e34113e26e97c9dc9e242",
+  "McGee": "633c2afe697df47aefb0d612b3b4b98a",
+  "Keith": "f847838ae7bd1231832437222a894034",
+  "Lombard Jr.": "6cf0039d077f7a54b124292dd4938566",
+  "Clark": "2c4d5e61c49d2ee49d17efe5c16f802f",
+  "Crow-Armstrong": "721ae958f596c39efb71b1e0946efd9a",
+  "Keys": "dd440c2d7b4a820f5b7ee1b600964511",
+  "Gelof": "c8186b3dbbaa80f7b67764c07ab0cbd4",
+  "Baldwin": "bbc9ca2defc0b1d1a311edaa71c759dc",
+  "Greene": "f6d456e628a095ca75f864487cd5bd96",
+  "Kell": "1dd23b9d6e8a02b29122e28df1991817",
+  "Senga": "6f1799d12828f577bcf8635f482c9519",
+  "Arrieta": "e96d5103f7b613bca97b7d13ba699391",
+  "Tolle": "64cbf702114907c9124d1d7351c28e95",
+  "Lloyd": "394a5f8ee51b2425589c182eb42d639c",
+  "Foulke": "564f894ff7a257734c7bdfdec0126276",
+  "Anderson": "623699e5390278c8f6928834a73c2d08",
+  "Painter": "c559232b49886ed00d504430224b4e2f",
+  "Sasaki": "c86c6f69b411d1d03522d318158fd086",
+  "Lowe": "511afa937bcdcc8b07fa7fe3f46620bc",
+  "Bench": "03a2b7be8a0eec9f97c4355e04b57997"
+ },
+ "leaders": [
+  "Batting title",
+  "Home runs",
+  "RBI",
+  "Stolen bases",
+  "ERA title",
+  "Strikeouts",
+  "Wins",
+  "Saves"
+ ],
+ "majors": {
+  "mvp": {
+   "stats": [
+    [
+     ".295",
+     "batting average"
+    ],
+    [
+     "5",
+     "home runs"
+    ],
+    [
+     "9",
+     "RBI"
+    ],
+    [
+     ".977",
+     "OPS"
+    ]
+   ],
+   "quote": {
+    "text": "I came in looking for a reason to vote against the Birds and Gelof wouldn't give me one: .295/.340/.636 with a .977 OPS in a league that hit .183, plus 56 total bases and 14 runs, all tops in the league.",
+    "by": "Wendell P. Hartsock",
+    "outlet": "The Harlem Ledger-Dispatch · New York chapter"
+   }
+  },
+  "cy_young": {
+   "stats": [
+    [
+     "1.25",
+     "ERA"
+    ],
+    [
+     "5–2",
+     "record"
+    ],
+    [
+     "60",
+     "strikeouts"
+    ],
+    [
+     "64.2",
+     "innings"
+    ]
+   ],
+   "quote": {
+    "text": "Melton's 1.00 ERA owns the title, but Messick's 55.2 innings and Misiorowski's 60 strikeouts keep them ahead of or beside him in my book, and I kept Melton second on his 45.0 IP.",
+    "by": "Walt Brindlemoor",
+    "outlet": "The Harbor Ledger-Dispatch · Worms beat"
+   }
+  },
+  "rookie": {
+   "stats": [
+    [
+     "1.57",
+     "ERA"
+    ],
+    [
+     "1–1",
+     "record"
+    ],
+    [
+     "25",
+     "strikeouts"
+    ],
+    [
+     "23.0",
+     "innings"
+    ]
+   ],
+   "quote": {
+    "text": "Arrieta (Birds) was nasty in his three starts: 23 innings, a 1.57 ERA, 25 strikeouts and a 0.22 WHIP. Tolle (Worms) was close behind with a 1.85 ERA over 24.1 innings on a club that gave him no help.",
+    "by": "Marty Delacroix-Pruitt",
+    "outlet": "The South Philly Ledger-Dispatch · Philadelphia chapter"
+   }
+  },
+  "manager": {
+   "stats": [
+    [
+     "23–7",
+     "record"
+    ],
+    [
+     "8 of 8",
+     "series won"
+    ]
+   ],
+   "quote": {
+    "text": "LinguiniEater (Birds) led the rivalry 109-47 coming in and still met those lofty expectations, going 23-7 with a 54-run differential and winning all eight series. That is the job done, and done cleanly.",
+    "by": "Dale Hennessey-Ruiz",
+    "outlet": "The Saguaro Ledger · Phoenix chapter"
+   }
+  },
+  "relief_pitcher": {
+   "stats": [
+    [
+     "0.00",
+     "ERA"
+    ],
+    [
+     "3–0",
+     "record"
+    ],
+    [
+     "30",
+     "strikeouts"
+    ],
+    [
+     "24.0",
+     "innings"
+    ]
+   ],
+   "quote": {
+    "text": "Duran is first with a 0.00 ERA over 24 innings in 16 relief appearances, with 30 strikeouts and 5 holds. Foulke of the Birds saved 6 games without allowing a run in 8.2 innings, which gets second.",
+    "by": "Dale Ostrander",
+    "outlet": "The Pacific Coast Ledger · Los Angeles chapter"
+   }
+  },
+  "reliever": {
+   "stats": [
+    [
+     "0.00",
+     "ERA"
+    ],
+    [
+     "3–0",
+     "record"
+    ],
+    [
+     "30",
+     "strikeouts"
+    ],
+    [
+     "24.0",
+     "innings"
+    ]
+   ],
+   "quote": {
+    "text": "Duran is my number one and it is not close, because 16 relief appearances, 24.0 innings, a 0.00 ERA, a 0.29 WHIP and 30 strikeouts is a whole season of clean middle innings, and his 5 holds led the league.",
+    "by": "Dutch \"Ditch\" Calloway",
+    "outlet": "A soft-tossing setup man who spent a career in the sixth and seventh innings handing leads to closers and never once complained about the missing saves. · Retired relievers panel"
+   }
+  },
+  "comeback": {
+   "quote": {
+    "text": "Gelof (Birds) went from a .666 OPS across 218 earlier plate appearances to .977 this year, a gain of 0.311. Anderson (Worms) improved more, by 0.494, but on only 39 PA, and I want the bigger sample.",
+    "by": "Wendell Pruitt",
+    "outlet": "Gateway Arch Ledger · St. Louis chapter"
+   }
+  },
+  "hank_aaron": {
+   "stats": [
+    [
+     ".295",
+     "batting average"
+    ],
+    [
+     "5",
+     "home runs"
+    ],
+    [
+     "9",
+     "RBI"
+    ],
+    [
+     ".977",
+     "OPS"
+    ]
+   ],
+   "quote": {
+    "text": "Gelof is the easy call: .977 OPS and 56 total bases, no one else was close, and he hit 5 triples on top of 5 homers. Keith is second for a .760 OPS with 7 homers and 15 RBI, the most power in the league.",
+    "by": "Dutch Halvorsen",
+    "outlet": "A squat, pitch-calling backstop who spent eighteen seasons rewarding the guys who showed up every single day. · Hall of Fame panel"
+   }
+  },
+  "dh": {
+   "stats": [
+    [
+     ".183",
+     "batting average"
+    ],
+    [
+     "5",
+     "home runs"
+    ],
+    [
+     "8",
+     "RBI"
+    ],
+    [
+     ".631",
+     "OPS"
+    ]
+   ],
+   "quote": {
+    "text": "Trout (Birds) played DH in all 30 games and hit 5 homers with a .404 SLG, well above the league line. His .227 OBP and 39 strikeouts in 115 PA keep this from being a runaway, but no other primary DH was close.",
+    "by": "Wendell Pruitt",
+    "outlet": "Gateway Arch Ledger · St. Louis chapter"
+   }
+  },
+  "platinum": {
+   "quote": {
+    "text": "Lombard Jr. is first because 51 of his 74 outs came on the ground at shortstop with zero errors, the hardest work on the board. McGee (82 outs, no errors) and Clark (81, no errors) follow, the two biggest workloads in the whole fielding table.",
+    "by": "Dutch Hallorand",
+    "outlet": "Manager, St. Louis Riverboats · St. Louis coaching staff"
+   }
+  },
+  "ws_mvp": {
+   "stats": [
+    [
+     ".417",
+     "batting average"
+    ],
+    [
+     "1",
+     "home runs"
+    ],
+    [
+     "5",
+     "RBI"
+    ],
+    [
+     "1.250",
+     "OPS"
+    ]
+   ],
+   "quote": {
+    "text": "I put Clark of the Birds first because he did everything I care about: 5 hits, 5 RBI and 5 stolen bases in 3 games, with a 1.250 OPS in a series where the league hit .170. He also played a clean right field, and a bat plus legs plus a go-ahead homer is my kind of MVP. Misiorowski",
+    "by": "Dutch Pemberton-Hale",
+    "outlet": "The Harbor Ledger-Dispatch · World Series MVP panel"
+   }
+  }
+ }
+}

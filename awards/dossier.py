@@ -10,13 +10,18 @@ from pathlib import Path
 from show_h2h import seasons, config
 
 SEASON = int(sys.argv[1])
+WS = len(sys.argv) > 2 and sys.argv[2] == "ws"   # World Series stat sheet instead of the regular season
+SUF = "-ws" if WS else ""
 OUT = str(Path(__file__).resolve().parent / f"season-{SEASON}") + "/"
 Path(OUT).mkdir(parents=True, exist_ok=True)
 ME, TH = config.MY_USERNAME, config.FRIEND_USERNAME
 TEAM = {}
 st = seasons.derive()
-S1 = [s for s in st["series"] if s["season"] == SEASON and not s["postseason"]]
+S1 = [s for s in st["series"] if s["season"] == SEASON and bool(s["postseason"]) == WS]
 reg = [g["uuid"] for s in S1 for g in s["games"]]
+# Rookie and Comeback are measured against the start of THIS season, so Season 1 rookies are veterans in Season 2.
+START = config.LEAGUE_START if SEASON == 1 else S1[0]["games"][0]["at"]
+PRIOR = "the league opened" if SEASON == 1 else f"Season {SEASON}"
 c = sqlite3.connect(config.DB_PATH); c.row_factory = sqlite3.Row
 ph = ",".join("?" * len(reg))
 L = []; P = L.append
@@ -66,10 +71,10 @@ table([{"club": tag(u), "W-L": f"{t['w']}-{t['l']}", "series": sum(1 for s in S1
       ["club", "W-L", "series", "RS", "RA", "run diff", "1-run games", "extras", "home", "road", "ties/no contest"])
 
 # pre-league context for the managers
-pre = c.execute("""select sum(result='W') w, sum(result='L') l from v_h2h_games where played_at < ?""", (config.LEAGUE_START,)).fetchone()
-P(f"Context for Manager of the Year: before the league opened, {TEAM[ME]} ({ME}) led the all-time rivalry {pre['w']}-{pre['l']} "
+pre = c.execute("""select sum(result='W') w, sum(result='L') l from v_h2h_games where played_at < ?""", (START,)).fetchone()
+P(f"Context for Manager of the Year: before {PRIOR}, {TEAM[ME]} ({ME}) led the all-time rivalry {pre['w']}-{pre['l']} "
   f"({pre['w']/(pre['w']+pre['l']):.3f}). Each club's 'manager' is its human player: {ME} manages {TEAM[ME]}, {TH} manages {TEAM[TH]}. "
-  "Series 1 of the season was won by the underdog. Rotation rule in force all season: a pitcher may start only once per series.\n")
+  "Rotation rule in force all season: a pitcher may start only once per series.\n")
 
 # ---------------- batting
 def norm(n): return re.sub(r"^[a-z0-9]-", "", n or "")   # "a-Walker" is Walker pinch-hitting
@@ -103,7 +108,7 @@ def batrow(k, b):
             "RBI": b["rbi"], "BB": b["bb"], "SO": b["so"], "SB": b["sb"], "CS": b["cs"], "GIDP": b["gidp"],
             "AVG": rate3(div(b["h"], b["ab"])), "OBP": rate3(obp), "SLG": rate3(slg),
             "OPS": rate3((obp or 0) + (slg or 0)) if b["ab"] else "—", "TB": tb,
-            "go-ahead HR": e["ga_hr"], "perfect-contact balls": e["pp"], "rookie": "ROOKIE" if first_seen[k] >= config.LEAGUE_START else "",
+            "go-ahead HR": e["ga_hr"], "perfect-contact balls": e["pp"], "rookie": "ROOKIE" if first_seen[k] >= START else "",
             "_pa": pa, "_ops": (obp or 0) + (slg or 0), "_k": k}
 brows = sorted((batrow(k, b) for k, b in bat.items()), key=lambda r: -r["_pa"])
 qual_pa = round(3.1 * len(reg))
@@ -135,7 +140,7 @@ def pitrow(k, p):
             "SV": p["save"], "BS": p["bs"], "HLD": p["hold"], "IP": ip(p["outs"]), "H": p["h"], "R": p["r"], "ER": p["er"], "BB": p["bb"], "SO": p["so"],
             "ERA": f"{27 * p['er'] / p['outs']:.2f}" if p["outs"] else "—", "WHIP": f"{3 * (p['h'] + p['bb']) / p['outs']:.2f}" if p["outs"] else "—",
             "K/9": f"{27 * p['so'] / p['outs']:.1f}" if p["outs"] else "—", "K/BB": f"{p['so'] / p['bb']:.1f}" if p["bb"] else "∞",
-            "quality starts": p["qs"], "rookie": "ROOKIE" if first_seen_p[k] >= config.LEAGUE_START else "", "_outs": p["outs"], "_k": k}
+            "quality starts": p["qs"], "rookie": "ROOKIE" if first_seen_p[k] >= START else "", "_outs": p["outs"], "_k": k}
 prow = sorted((pitrow(k, p) for k, p in pit.items()), key=lambda r: -r["_outs"])
 lgp = collections.Counter()
 for p in pit.values(): lgp.update(p)
@@ -180,11 +185,11 @@ P("The game exposes no defensive metrics. 'Outs recorded' counts every out the l
 table(frows, ["fielder","club","pos (games)","outs recorded on balls hit to him","of which in the air","on the ground","errors","throwing/fielding","clean rate"])
 
 # ---------------- comeback candidates: before the league vs Season 1
-P("## Before the league opened vs Season 1 (for Comeback Player)\n")
-P("Cards that played both before the league opened (pre-season exhibition era, same rivalry) and in Season 1. Minimum 40 PA before and 25 PA in Season 1 for hitters; 10 IP both for pitchers.\n")
+P(f"## Before {PRIOR} vs Season {SEASON} (for Comeback Player)\n")
+P(f"Cards that played both before {PRIOR} (same rivalry, everything earlier) and in Season {SEASON}. Minimum 40 PA before and 25 PA in Season 1 for hitters; 10 IP both for pitchers.\n")
 prebat = collections.defaultdict(collections.Counter)
 for r in c.execute("""select b.* from batting_lines b join games g using(game_uuid) join v_game_status s using(game_uuid)
-                      where g.is_h2h=1 and s.counts_stats=1 and g.played_at < ?""", (config.LEAGUE_START,)):
+                      where g.is_h2h=1 and s.counts_stats=1 and g.played_at < ?""", (START,)):
     b = prebat[(r["username"], norm(r["player_name"]))]
     for f in ("ab","h","bb","hbp","sf","sh","doubles","triples","hr","so"): b[f] += r[f] or 0
 def ops(b):
@@ -204,7 +209,7 @@ rows.sort(key=lambda r: -r["_d"])
 table(rows, ["player","club","PA before","AVG before","OPS before","K% before","PA S1","AVG S1","OPS S1","K% S1","OPS change"])
 prepit = collections.defaultdict(collections.Counter)
 for r in c.execute("""select b.* from pitching_lines b join games g using(game_uuid) join v_game_status s using(game_uuid)
-                      where g.is_h2h=1 and s.counts_stats=1 and g.played_at < ?""", (config.LEAGUE_START,)):
+                      where g.is_h2h=1 and s.counts_stats=1 and g.played_at < ?""", (START,)):
     p = prepit[(r["username"], r["player_name"])]
     for f in ("outs","er","h","bb","so"): p[f] += r[f] or 0
 rows = []
@@ -239,14 +244,14 @@ for key, label in (("W", "Wins"), ("SO", "Strikeouts"), ("SV", "Saves"), ("HLD",
 lead(prow, lambda r: r["_outs"], "Innings", fmt=lambda o: f"{o // 3}.{o % 3}")
 P("")
 P("## Notes for voters\n")
-P("- **Rookie** = a card whose first-ever appearance in this rivalry came after the league opened (marked ROOKIE in the tables).\n"
+P("- **Rookie** = a card whose first-ever appearance in this rivalry came at or after the start of the season (marked ROOKIE in the tables).\n"
   f"- Only {len(reg)} games were played, so samples are small. Weigh volume as well as rate: a .900 OPS in 20 PA is not a season.\n"
   "- A card on the winning club is not automatically more valuable; a card on the losing club is not disqualified.\n")
-open(OUT + "dossier.md", "w").write("\n".join(L))
+open(OUT + f"dossier{SUF}.md", "w").write("\n".join(L))
 json.dump({"season": SEASON, "games": len(reg), "span": [S1[0]["games"][0]["at"][:10], S1[-1]["ended"][:10]],
            "clubs": {TEAM[u]: u for u in (ME, TH)},
            "record": {TEAM[u]: f"{t['w']}-{t['l']}" for u, t in team.items()},
            "leaders": LEADERS,
            "hitters": [{k: v for k, v in r.items() if not k.startswith("_")} for r in brows],
            "pitchers": [{k: v for k, v in r.items() if not k.startswith("_")} for r in prow],
-           "fielders": [{k: v for k, v in r.items() if not k.startswith("_")} for r in frows]}, open(OUT + "dossier.json", "w"))
+           "fielders": [{k: v for k, v in r.items() if not k.startswith("_")} for r in frows]}, open(OUT + f"dossier{SUF}.json", "w"))

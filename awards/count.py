@@ -246,6 +246,17 @@ leaders = [{"label": x["label"].replace(" (qualified)", ""), "value": x["value"]
            if x["label"].split(" (")[0] in curated.get("leaders", [x["label"].split(" (")[0]])]
 
 # ---- every honour a card holds this season, for the marks beside his name
+# World Series MVP: voted after the regular-season ballots, by a five-writer panel
+# reading the World Series stat sheet (season-N/ws.json). Season 1 had none.
+ws_path = D / "ws.json"
+if ws_path.exists():
+    WS = json.loads(ws_path.read_text())["ws"]
+    major("ws_mvp", "World Series MVP", f"{len(WS)} writers",
+          ranked([b["ballot"]["ws_mvp"] for b in WS], [5, 3, 1]))
+    majors[-1]["voters"] = [{"byline": b.get("byline"), "outlet": b.get("outlet"),
+                             "note": (b.get("notes") or {}).get("ws_mvp"),
+                             "picks": [p["player"] for p in b["ballot"]["ws_mvp"]]} for b in WS]
+
 honours: dict = collections.defaultdict(list)
 for m in majors:
     if not m["winner"].get("manager"):

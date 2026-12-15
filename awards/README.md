@@ -49,18 +49,29 @@ Stat titles (batting, ERA, home runs and so on) are not voted on.
 ## Running a season
 
 ```sh
-uv run python awards/dossier.py N        # 1. the stat sheet every voter reads
-#                                          2. run workflows/vote.js   -> season-N/ballots.json
-#                                          3. write each ballot to season-N/cast/NN.json,
-#                                             run workflows/notes.js  -> season-N/notes.json
-uv run python awards/count.py N          # 4. count, and write awards.json for the site
+uv run python awards/dossier.py N        # 1. the regular-season stat sheet
+uv run python awards/dossier.py N ws     #    and the World Series sheet (dossier-ws.*)
+#   2. run workflows/season-vote-and-notes.js with args {"season": N}. One pass: 55 voters
+#      cast a ballot AND sign it with a note per vote, plus 5 writers vote the World Series MVP.
+#      Low effort, ~4M subagent tokens. Save its result as season-N/ballots.json ({"ballots"}),
+#      notes.json ({"notes"}) and ws.json ({"ws"}).
+uv run python awards/count.py N          # 3. count, write awards.json for the site
+uv run python awards/curate.py N cards.json  # 4. draft curated.json (card art by surname guess,
+#      stat lines, verbatim quotes); cards.json = the Show items list, paged from
+#      mlb26.theshow.com/apis/items.json?type=mlb_card. Re-run count.py after.
 uv run python -m show_h2h.report         # 5. rebuild the page
 ```
 
-Steps 2 and 3 are Claude Code workflows (55 agents each). Before running them,
-replace `season-N` in the two scripts with the real season. The vote must
-finish before the notes: voters annotate the ballot they already cast, and no
-pick changes afterwards.
+Season 1 used two passes (vote, then notes written afterwards); that pair is
+`workflows/vote.js` and `workflows/notes.js`. Rookie and Comeback are measured
+from the start of the season being voted on.
+
+The World Series MVP (Season 2 on) is voted after the series by five writers
+reading `dossier-ws.md`, scored 5-3-1; ties break on first-place votes.
+
+On the site, every player name opens a detail panel (awards, voting finishes,
+stat line), and each season has an in-page presentation built from awards.json.
+Each season's World Series trophy art lives in `TROPHY_ARTS` in the template.
 
 `season-N/curated.json` is the only hand-written file: which card art to show
 for each player, and the stat line and quote featured beside each major award.
