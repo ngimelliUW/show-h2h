@@ -34,7 +34,15 @@ mkdir -p "$LOG_DIR"
 exec >> "$LOG" 2>&1
 
 say() { echo "[$(date '+%Y-%m-%d %H:%M:%S %Z')] $*"; }
-fail() { say "ABORTED — $*"; exit 1; }
+# A failure must be visible: from 2026-11-28 to 12-15 a stray uncommitted seed
+# made every night abort and the only trace was this log. Also raise a macOS
+# notification and leave a marker file that the next good run clears.
+fail() {
+  say "ABORTED — $*"
+  echo "[$(date '+%F %T')] $*" > "$LOG_DIR/LAST_FAILURE"
+  osascript -e "display notification \"${*//\"/}\" with title \"show-h2h nightly refresh failed\"" >/dev/null 2>&1 || true
+  exit 1
+}
 
 # Run a command with a wall-clock deadline. macOS ships no timeout(1), and the
 # deadline is compared against date(1) rather than counting sleeps so that time
@@ -98,8 +106,14 @@ fi
 
 # Don't fight a dirty tree; a half-finished edit shouldn't be committed by a
 # background job.
+# A seed.db left uncommitted (e.g. by a manual run) used to abort every night
+# forever. The seed is a generated artifact: `snapshot` rewrites it from
+# show.db and refuses row loss, and every gate below still runs, so carry on
+# and let this run commit it.
+seed_dirty=0
 if ! git diff --quiet -- data/seed.db; then
-  fail "data/seed.db already has uncommitted changes — resolve by hand"
+  seed_dirty=1
+  say "data/seed.db has uncommitted changes from an earlier run — will re-verify and publish them"
 fi
 
 before=$(uv run python -m show_h2h.ingest counts) || fail "cannot read the database"
@@ -111,8 +125,9 @@ uv run python -m show_h2h.ingest parse-logs || fail "play-by-play parse failed"
 after=$(uv run python -m show_h2h.ingest counts) || fail "cannot read the database"
 say "after:  $after"
 
-if [ "$before" = "$after" ]; then
+if [ "$before" = "$after" ] && [ "$seed_dirty" = 0 ]; then
   say "no new games — nothing to publish"
+  rm -f "$LOG_DIR/LAST_FAILURE"
   say "=== done"
   exit 0
 fi
@@ -138,7 +153,7 @@ if git diff --cached --quiet; then
 fi
 
 summary=$(uv run python -m show_h2h.ingest status)
-git -c user.name="show-h2h nightly" -c user.email="nicgimelli@gmail.com" \
+git -c user.name="show-h2h nightly" -c user.email="${SHOW_H2H_GIT_EMAIL:-show-h2h-nightly@users.noreply.github.com}" \
     commit -q -m "Nightly refresh $(date '+%Y-%m-%d')" -m "$summary" || fail "commit failed"
 # A timeout here is not the same as a failure: GitHub may well have taken the
 # objects before the socket stalled. Say so rather than guessing — the next
@@ -147,6 +162,7 @@ if ! with_timeout "$NET_TIMEOUT" "git push" git push -q origin main; then
   fail "push did not complete — the commit is local; the next run will push it"
 fi
 
+rm -f "$LOG_DIR/LAST_FAILURE"
 say "published:"
 echo "$summary"
 say "=== done"
