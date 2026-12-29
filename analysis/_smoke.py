@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from show_h2h import config, report  # noqa: E402
+from show_h2h import config, db, report  # noqa: E402
 
 ok = True
 
@@ -60,7 +60,11 @@ check("per-game payload stays compact", size < 50 * rows,
 # no other source for them.
 check("games carry errors for both sides",
       all("he" in g and "ae" in g for g in data["games"]))
-check("games carry innings", all(g.get("inn") is not None for g in data["games"]))
+# The Show has no box score for some games (an opponent quit), so no innings.
+boxless = int(db.query(
+    "SELECT COUNT(*) AS n FROM games WHERE is_h2h = 1 AND has_box_score = 0").iloc[0]["n"])
+blank = sum(g.get("inn") is None for g in data["games"])
+check("games carry innings", blank <= boxless, f"{blank} blank, {boxless} without a box score")
 
 # The JS reads these by id; a rename in the template would silently break the page.
 for element in ("verdict", "wins-a", "wins-b", "whoami", "nav", "tabs", "cmp-bat",

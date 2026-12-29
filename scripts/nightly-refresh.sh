@@ -1,23 +1,20 @@
 #!/bin/bash
 # Pull new games, verify them, publish the seed, push.
 #
-# This runs on a Mac rather than in CI because the Show API returns 403 to
-# GitHub's runners — every User-Agent, so it's the datacenter IP range, not the
-# client. A laptop's connection is the only one that can reach it.
-#
-# Scheduled by ~/Library/LaunchAgents/com.show-h2h.nightly-refresh.plist at
-# 02:00 local. The machine is on America/Chicago and launchd follows DST, so
-# that stays 2am Central without the twice-a-year drift a UTC cron would have.
+# Runs nightly as a Claude cloud scheduled task at 02:00 America/Chicago, and
+# still works on a Mac. Not GitHub Actions: the Show API returns 403 to GitHub's
+# runners, every User-Agent.
 #
 # Safe to run by hand at any time; it publishes nothing unless the data changed
 # and every check passed.
 
 set -uo pipefail
 
-REPO="/Users/Nic/projects/show-h2h"
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG_DIR="$HOME/Library/Logs/show-h2h"
 LOG="$LOG_DIR/refresh.log"
-export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin"
+export TZ="America/Chicago"
 
 # How long the whole run may take, and how long any single network command may
 # block. Both are wall-clock, so they still expire across a system sleep.
@@ -115,6 +112,9 @@ if ! git diff --quiet -- data/seed.db; then
   seed_dirty=1
   say "data/seed.db has uncommitted changes from an earlier run — will re-verify and publish them"
 fi
+
+# A fresh clone has no working database; start it from the published one.
+[ -f data/show.db ] || cp data/seed.db data/show.db || fail "cannot seed the database"
 
 before=$(uv run python -m show_h2h.ingest counts) || fail "cannot read the database"
 say "before: $before"

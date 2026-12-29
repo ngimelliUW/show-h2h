@@ -63,21 +63,16 @@ git commit -am "refresh data" && git push
 commits `data/seed.db` — which is what makes new games permanent, since the app's
 own button writes to Streamlit Cloud's ephemeral disk and is lost on restart.
 
-Scheduled by `~/Library/LaunchAgents/com.show-h2h.nightly-refresh.plist`, whose
-master copy is `scripts/com.show-h2h.nightly-refresh.plist` — install it with
-`cp scripts/com.show-h2h.nightly-refresh.plist ~/Library/LaunchAgents/` and
-`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.show-h2h.nightly-refresh.plist`.
-The
-machine is on `America/Chicago` and launchd honours local time through daylight
-saving, so it stays 2am Central without the twice-a-year drift a UTC cron would
-have. If the Mac is asleep at 2am, launchd runs the job on the next wake.
+Scheduled as a Claude cloud task, "show-h2h nightly refresh"
+(https://claude.ai/code/routines), at 02:00 America/Chicago. It runs the script
+in a fresh clone, which builds `data/show.db` from the seed, and sends a phone
+notification if it fails.
 
-```bash
-launchctl print gui/$(id -u)/com.show-h2h.nightly-refresh   # is it loaded?
-launchctl kickstart -k gui/$(id -u)/com.show-h2h.nightly-refresh  # run it now
-tail -f ~/Library/Logs/show-h2h/refresh.log
-launchctl bootout gui/$(id -u)/com.show-h2h.nightly-refresh  # remove it
-```
+The Mac launchd job it replaced is kept as a fallback in
+`scripts/com.show-h2h.nightly-refresh.plist`. Don't run both on a schedule. To go
+back, disable the cloud task, change the plist's path if the checkout moved, copy
+it to `~/Library/LaunchAgents/` and `launchctl bootstrap gui/$(id -u)` it. The
+notes below about sleep and hung runs are from the Mac days.
 
 **A hung run used to cancel every night after it.** launchd will not start a
 second copy of a job whose label is already running, so one wedged process is
@@ -104,12 +99,12 @@ ran", "the data landed" and "the site got it" are three separate questions.
 **It can't run in GitHub Actions.** The Show API returns **403 to GitHub's
 runners** — verified with four different User-Agents including a real browser
 one, so it's the datacenter IP range, not the client. A workflow was written and
-deleted; don't rewrite it. Any host that isn't a residential connection will
-likely hit the same wall.
+deleted; don't rewrite it. A Claude cloud machine does get through (tested
+2026-12-28).
 
 It publishes only if the data actually changed, and only if every check passes:
 
-1. abort if `data/seed.db` already has uncommitted changes
+1. carry on if `data/seed.db` has uncommitted changes, and publish them
 2. `ingest refresh` + `parse-logs`
 3. compare row counts — no change means no commit, since a SQLite file's bytes
    differ on every checkpoint even when no row does
