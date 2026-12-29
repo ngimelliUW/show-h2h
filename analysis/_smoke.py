@@ -51,7 +51,10 @@ for name, table in data["lines"].items():
 
 # The compact encoding is the point — a plain list of objects was 618 KB.
 size = len(json.dumps(data["lines"], separators=(",", ":")))
-check("per-game payload stays compact", size < 400_000, f"{size // 1024} KB")
+# Per row, not total: the total grows with every game played.
+rows = sum(len(t["data"]) for t in data["lines"].values())
+check("per-game payload stays compact", size < 50 * rows,
+      f"{size // 1024} KB, {size / max(rows, 1):.0f} bytes/row")
 
 # Perfection needs errors: a batter reaching on one spoils it, and the page has
 # no other source for them.
