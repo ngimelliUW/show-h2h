@@ -115,6 +115,8 @@ def build(results: list, starters: list | None = None,
 
 LEAGUE_START = config.LEAGUE_START
 config.LEAGUE_START = "2026-09-01"   # all synthetic games fall after this
+FORGIVEN = config.VENUE_FORGIVEN_BEFORE
+config.VENUE_FORGIVEN_BEFORE = ""
 
 try:
     # ---------------------------------------------------------------- empty
@@ -310,6 +312,7 @@ try:
           tied_ws["wrong_venue"] == [])
 finally:
     config.LEAGUE_START = LEAGUE_START
+    config.VENUE_FORGIVEN_BEFORE = FORGIVEN
 
 # ------------------------------------------------------- invariants, real data
 state = seasons.derive()

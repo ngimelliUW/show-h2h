@@ -190,6 +190,7 @@ def _venue(series: dict, hosted: dict[str, int]) -> None:
     series["wrong_venue"] = [] if host is None else [
         {"at": g["at"], "hosted_by": g["home"]}
         for g in series["games"] if g["home"] and g["home"] != host
+        and g["at"] >= config.VENUE_FORGIVEN_BEFORE
     ]
 
 

@@ -64,6 +64,10 @@ WORLD_SERIES_WINS = int(get("WORLD_SERIES_WINS", "4"))  # best-of-seven
 # a season, in whatever order they like. The site reads the host off the games
 # rather than a schedule. The postseason ignores this — home field there is won.
 
+# Standings were guesswork until here, so series spilled into the other house.
+# Those games stand, counted where they fell; only later ones are flagged.
+VENUE_FORGIVEN_BEFORE = get("VENUE_FORGIVEN_BEFORE", "2026-12-28")
+
 # What winning the season by each margin buys in the World Series. Keyed by the
 # winner's series count, which is what the standings show — deriving it from the
 # margin instead reads fine and silently maps 6-2 and 8-0 to the same tier.
